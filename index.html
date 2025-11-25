@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Canoe Slalom Athlete Reviews</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font for clean typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        /* Custom scrollbar for tables */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <svg class="w-8 h-8 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    <span class="font-bold text-lg sm:text-xl tracking-tight truncate">CSL Athlete Reviews</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="openSettings()" class="text-sm text-slate-300 hover:text-white flex items-center gap-2 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <span class="hidden sm:inline">Settings</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+        
+        <!-- Search Section -->
+        <div class="max-w-3xl mx-auto mb-8 sm:mb-12 text-center">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-3 sm:mb-4">Canoe Slalom Analysis</h1>
+            <p class="text-sm sm:text-base text-slate-500 mb-6 sm:mb-8 px-4">Search for an athlete to visualize their seasonal rankings.</p>
+            
+            <div class="relative max-w-xl mx-auto group z-20">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="h-5 w-5 text-slate-400 group-focus-within:text-cyan-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <input 
+                    type="text" 
+                    id="athleteSearch" 
+                    class="block w-full pl-10 pr-3 py-3 sm:py-4 border border-slate-200 rounded-xl leading-5 bg-white shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 text-base sm:text-lg transition-shadow appearance-none" 
+                    placeholder="Search Athlete Name..."
+                    autocomplete="off"
+                >
+                <!-- Search Results Dropdown -->
+                <div id="searchResults" class="hidden absolute z-30 w-full mt-1 bg-white shadow-xl rounded-lg border border-slate-100 max-h-60 overflow-y-auto custom-scrollbar text-left">
+                    <!-- Items populated by JS -->
+                </div>
+            </div>
+            <div id="loadingIndicator" class="hidden mt-4 text-cyan-600 text-sm font-semibold animate-pulse">
+                Loading Data from GitHub...
+            </div>
+            <div id="dataError" class="hidden mt-4 text-red-500 text-sm bg-red-50 p-2 rounded border border-red-200">
+                <!-- Error message injected here -->
+            </div>
+        </div>
+
+        <!-- Dashboard View (Hidden by default) -->
+        <div id="athleteDashboard" class="hidden animate-fade-in">
+            <!-- Athlete Header -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-4 sm:mb-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <!-- Left: Identity -->
+                    <div class="flex items-center gap-4">
+                        <div class="h-14 w-14 sm:h-16 sm:w-16 rounded-full bg-cyan-100 flex-shrink-0 flex items-center justify-center text-cyan-700 font-bold text-xl sm:text-2xl shadow-inner" id="athleteInitials">
+                            --
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight" id="athleteNameDisplay">Athlete Name</h2>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800" id="athleteGlobalRaces">
+                                    0 Races
+                                </span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-cyan-50 text-cyan-800" id="athleteGlobalStartLines">
+                                    0 Start Lines
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Legend & Years -->
+                    <div class="flex flex-col gap-3">
+                         <div class="text-xs text-slate-400 font-medium uppercase tracking-wider">Rank Key</div>
+                         <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-600">
+                            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-yellow-400 shadow-sm"></span> 1st</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-300 shadow-sm"></span> 2nd</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-600 shadow-sm"></span> 3rd</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-100 shadow-sm"></span> Top 10</div>
+                        </div>
+                        <div class="mt-1 text-xs text-slate-400" id="athleteActiveYears">
+                            Active: ...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Career Summary Tiles -->
+            <div id="careerSummary" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-6 sm:mb-8">
+                <!-- Medals -->
+                <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-3 flex flex-col items-center justify-center text-center shadow-sm">
+                    <span class="text-2xl font-bold text-yellow-700" id="statMedals">0</span>
+                    <span class="text-xs font-semibold text-yellow-800 uppercase tracking-wide">Medals</span>
+                    <span class="text-[10px] text-yellow-600 mt-0.5">Rank 1-3</span>
+                </div>
+                <!-- Top 10 -->
+                <div class="bg-cyan-50 border border-cyan-200 rounded-xl p-3 flex flex-col items-center justify-center text-center shadow-sm">
+                    <span class="text-2xl font-bold text-cyan-700" id="statTop10">0</span>
+                    <span class="text-xs font-semibold text-cyan-800 uppercase tracking-wide">Top 10</span>
+                    <span class="text-[10px] text-cyan-600 mt-0.5">Rank 4-10</span>
+                </div>
+                <!-- Top 20 -->
+                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 flex flex-col items-center justify-center text-center shadow-sm">
+                    <span class="text-2xl font-bold text-indigo-700" id="statTop20">0</span>
+                    <span class="text-xs font-semibold text-indigo-800 uppercase tracking-wide">Top 20</span>
+                    <span class="text-[10px] text-indigo-600 mt-0.5">Rank 11-20</span>
+                </div>
+                <!-- Top 30 -->
+                <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 flex flex-col items-center justify-center text-center shadow-sm">
+                    <span class="text-2xl font-bold text-purple-700" id="statTop30">0</span>
+                    <span class="text-xs font-semibold text-purple-800 uppercase tracking-wide">Top 30</span>
+                    <span class="text-[10px] text-purple-600 mt-0.5">Rank 21-30</span>
+                </div>
+                 <!-- Outside 30 -->
+                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center text-center shadow-sm col-span-2 sm:col-span-1">
+                    <span class="text-2xl font-bold text-slate-700" id="statOutside30">0</span>
+                    <span class="text-xs font-semibold text-slate-800 uppercase tracking-wide">30+ / Other</span>
+                    <span class="text-[10px] text-slate-500 mt-0.5">Rank > 30</span>
+                </div>
+            </div>
+
+            <!-- Results Container -->
+            <div id="resultsContainer" class="space-y-4 sm:space-y-6">
+                <!-- Years will be injected here -->
+            </div>
+        </div>
+        
+        <!-- Empty State / Placeholder -->
+        <div id="emptyState" class="text-center py-12 opacity-50">
+            <svg class="mx-auto h-20 w-20 sm:h-24 sm:w-24 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <h3 class="mt-4 text-sm font-medium text-slate-900">No Athlete Selected</h3>
+            <p class="mt-1 text-sm text-slate-500">Search above to begin.</p>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs sm:text-sm">
+            <p>&copy; 2024 Canoe Slalom Reviews. Data sourced from GitHub (NickPez36).</p>
+        </div>
+    </footer>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900 bg-opacity-50 z-50 flex items-center justify-center backdrop-blur-sm px-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-lg">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Data Source Configuration</h3>
+            <p class="text-sm text-slate-500 mb-4">Configure GitHub source or direct URLs.</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">GitHub Username</label>
+                    <input type="text" id="githubUsername" class="w-full border border-slate-300 rounded p-2 text-sm" placeholder="e.g. NickPez36">
+                </div>
+                
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-slate-200"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white text-slate-500">OR Custom URLs</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Senior Results CSV</label>
+                    <input type="text" id="urlSenior" class="w-full border border-slate-300 rounded p-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">JNR/U23 Results CSV</label>
+                    <input type="text" id="urlJunior" class="w-full border border-slate-300 rounded p-2 text-sm">
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-3">
+                <button onclick="closeSettings()" class="px-4 py-2 text-sm text-slate-600 hover:text-slate-900">Cancel</button>
+                <button onclick="saveSettings()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors">Load Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management ---
+        const state = {
+            data: [], 
+            uniqueAthletes: new Set(),
+            isLoading: false,
+            config: {
+                user: 'NickPez36', 
+                repo: 'CSL_Athlete_Reviews',
+                branch: 'main',
+                pathSenior: 'data/competition_results/competition_results.csv',
+                pathJunior: 'data/JNR_U23/slalom_results_with_overall_rank.csv'
+            }
+        };
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('athleteSearch');
+            searchInput.addEventListener('input', handleSearch);
+            searchInput.addEventListener('focus', handleSearch);
+            
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.group')) {
+                    document.getElementById('searchResults').classList.add('hidden');
+                }
+            });
+
+            updateUrlInputs();
+            
+            if (state.config.user && state.config.user !== 'YOUR_GITHUB_USER_HERE') {
+                loadData();
+            }
+        });
+
+        // --- Logic: Data Fetching & Parsing ---
+        function updateUrlInputs() {
+            const base = `https://raw.githubusercontent.com/${state.config.user}/${state.config.repo}/${state.config.branch}`;
+            document.getElementById('githubUsername').value = state.config.user;
+            if(!document.getElementById('urlSenior').value) document.getElementById('urlSenior').value = `${base}/${state.config.pathSenior}`;
+            if(!document.getElementById('urlJunior').value) document.getElementById('urlJunior').value = `${base}/${state.config.pathJunior}`;
+        }
+
+        async function loadData() {
+            const urlSenior = document.getElementById('urlSenior').value;
+            const urlJunior = document.getElementById('urlJunior').value;
+
+            document.getElementById('loadingIndicator').classList.remove('hidden');
+            document.getElementById('dataError').classList.add('hidden');
+            
+            state.data = [];
+            state.uniqueAthletes.clear();
+
+            try {
+                const [resSenior, resJunior] = await Promise.all([fetch(urlSenior), fetch(urlJunior)]);
+                if (!resSenior.ok && !resJunior.ok) throw new Error("Could not fetch files. Check URL/Permissions.");
+
+                if (resSenior.ok) { const text = await resSenior.text(); processCSV(text, 'Senior'); }
+                if (resJunior.ok) { const text = await resJunior.text(); processCSV(text, 'JNR/U23'); }
+
+                if (state.data.length === 0) throw new Error("No data found in files.");
+
+                console.log(`Loaded ${state.data.length} rows.`);
+                document.getElementById('loadingIndicator').classList.add('hidden');
+                
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loadingIndicator').classList.add('hidden');
+                const errDiv = document.getElementById('dataError');
+                errDiv.classList.remove('hidden');
+                errDiv.textContent = `Error: ${err.message}. Please check Settings.`;
+            }
+        }
+
+        function processCSV(csvText, category) {
+            const rows = parseCSVString(csvText);
+            if (rows.length < 2) return; 
+
+            const headers = rows[0].map(h => h.trim().toLowerCase());
+            const findIdx = (keywords) => headers.findIndex(h => keywords.some(k => h.includes(k)));
+
+            const idxName = findIdx(['athlete', 'name']);
+            const idxClass = findIdx(['class', 'category']);
+            const idxRank = findIdx(['overall rank', 'overall_rank']);
+            const idxComp = findIdx(['competition', 'race', 'event']);
+            const idxYear = findIdx(['year', 'season', 'date']); 
+
+            if (idxName === -1 || idxRank === -1) {
+                 if (idxRank === -1 && findIdx(['rank']) !== -1) { /* loose match allowed? no per instructions */ }
+            }
+
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                if (row.length < headers.length) continue; 
+
+                const rawName = row[idxName]?.trim();
+                if (!rawName) continue;
+
+                const name = toTitleCase(rawName);
+                state.uniqueAthletes.add(name);
+
+                let compName = idxComp !== -1 ? row[idxComp].trim() : "Unknown Competition";
+                let year = "Unknown";
+
+                if (idxYear !== -1 && row[idxYear]) {
+                    year = row[idxYear].trim().substring(0, 4); 
+                } else {
+                    const match = compName.match(/20\d{2}/);
+                    if (match) year = match[0];
+                }
+
+                let rankRaw = idxRank !== -1 ? row[idxRank]?.trim() : "";
+                
+                state.data.push({
+                    name: name,
+                    classCategory: idxClass !== -1 ? row[idxClass]?.trim() : 'Unknown',
+                    competition: compName,
+                    year: year,
+                    rank: rankRaw,
+                    source: category
+                });
+            }
+        }
+
+        function parseCSVString(str) {
+            const arr = [];
+            let quote = false;  
+            let row = [];
+            let col = '';
+            for (let c = 0; c < str.length; c++) {
+                let cc = str[c];
+                let nc = str[c+1];        
+                if (cc === '"') {
+                    if (quote && nc === '"') { col += '"'; c++; } else { quote = !quote; }
+                } else if (cc === ',' && !quote) {
+                    row.push(col); col = '';
+                } else if ((cc === '\r' || cc === '\n') && !quote) {
+                    if (col || row.length > 0) row.push(col);
+                    if (row.length > 0) arr.push(row);
+                    row = []; col = '';
+                    if (cc === '\r' && nc === '\n') c++; 
+                } else { col += cc; }
+            }
+            if (col || row.length > 0) { row.push(col); arr.push(row); }
+            return arr;
+        }
+
+        // --- Logic: Search & UI ---
+
+        function handleSearch(e) {
+            const term = e.target.value.toLowerCase();
+            const resultsDiv = document.getElementById('searchResults');
+            
+            if (term.length < 2) {
+                resultsDiv.classList.add('hidden');
+                return;
+            }
+
+            const matches = Array.from(state.uniqueAthletes)
+                .filter(name => name.toLowerCase().includes(term))
+                .sort()
+                .slice(0, 50); 
+
+            if (matches.length > 0) {
+                resultsDiv.innerHTML = matches.map(name => `
+                    <div onclick="selectAthlete('${name.replace(/'/g, "\\'")}')" class="px-4 py-3 hover:bg-slate-50 cursor-pointer border-b border-slate-50 last:border-0 text-slate-700 font-medium text-sm sm:text-base">
+                        ${name}
+                    </div>
+                `).join('');
+                resultsDiv.classList.remove('hidden');
+            } else {
+                resultsDiv.innerHTML = `<div class="px-4 py-3 text-slate-400 text-sm">No athletes found.</div>`;
+                resultsDiv.classList.remove('hidden');
+            }
+        }
+
+        function selectAthlete(name) {
+            document.getElementById('athleteSearch').value = name;
+            document.getElementById('searchResults').classList.add('hidden');
+            document.getElementById('athleteSearch').blur(); // Close keyboard on mobile
+            renderAthleteDashboard(name);
+        }
+
+        function toggleYear(yearId, btnId) {
+            const content = document.getElementById(yearId);
+            const btn = document.getElementById(btnId);
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                btn.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden');
+                btn.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function renderAthleteDashboard(name) {
+            const dashboard = document.getElementById('athleteDashboard');
+            const emptyState = document.getElementById('emptyState');
+            const container = document.getElementById('resultsContainer');
+
+            emptyState.classList.add('hidden');
+            dashboard.classList.remove('hidden');
+
+            document.getElementById('athleteNameDisplay').textContent = name;
+            const initials = name.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase();
+            document.getElementById('athleteInitials').textContent = initials;
+
+            const athleteData = state.data.filter(r => r.name === name);
+            const years = [...new Set(athleteData.map(r => r.year))].filter(y => y !== 'Unknown').sort().reverse();
+            
+            if(years.length > 0) document.getElementById('athleteActiveYears').textContent = `Active: ${years[years.length-1]} - ${years[0]}`;
+            else document.getElementById('athleteActiveYears').textContent = 'Active: Unknown';
+
+            // --- Pre-process Stats and Deduplication per Year ---
+            
+            // 1. Group raw rows by year
+            const rawByYear = {};
+            athleteData.forEach(row => {
+                const y = row.year || 'Unknown';
+                if (!rawByYear[y]) rawByYear[y] = [];
+                rawByYear[y].push(row);
+            });
+
+            let globalStartLines = 0;
+            let globalCompetitions = 0; 
+            const globalCompSet = new Set();
+            
+            // Stats Counters
+            let countMedals = 0; // 1-3
+            let countTop10 = 0;  // 4-10
+            let countTop20 = 0;  // 11-20
+            let countTop30 = 0;  // 21-30
+            let countOutside30 = 0; // 31+ or NaN
+
+            const processedYears = [];
+
+            // Sort years descending
+            const sortedYearKeys = Object.keys(rawByYear).sort((a,b) => b.localeCompare(a));
+
+            sortedYearKeys.forEach(year => {
+                const rawRows = rawByYear[year];
+                
+                // Group by Class
+                const byClass = {};
+                rawRows.forEach(r => {
+                    if(!byClass[r.classCategory]) byClass[r.classCategory] = [];
+                    byClass[r.classCategory].push(r);
+                });
+
+                // Deduplicate within class and gather stats
+                const cleanedByClass = {};
+                const yearCompSet = new Set();
+                let yearStartLines = 0;
+
+                Object.keys(byClass).forEach(cls => {
+                    const classRaw = byClass[cls];
+                    const uniqueMap = new Map();
+
+                    // Logic: Keep best rank per competition
+                    classRaw.forEach(race => {
+                        const compName = race.competition;
+                        const cRank = parseInt(race.rank);
+                        const cValid = !isNaN(cRank);
+
+                        if(!uniqueMap.has(compName)) {
+                            uniqueMap.set(compName, race);
+                        } else {
+                            const eRace = uniqueMap.get(compName);
+                            const eRank = parseInt(eRace.rank);
+                            const eValid = !isNaN(eRank);
+                            
+                            if (cValid) {
+                                if(!eValid || cRank < eRank) {
+                                    uniqueMap.set(compName, race);
+                                }
+                            }
+                        }
+                    });
+
+                    const cleanedRaces = Array.from(uniqueMap.values());
+                    cleanedByClass[cls] = cleanedRaces;
+                    
+                    // Stats Update for Year
+                    yearStartLines += cleanedRaces.length; 
+                    cleanedRaces.forEach(r => {
+                        yearCompSet.add(r.competition); 
+                        globalCompSet.add(`${year}-${r.competition}`);
+
+                        // --- CAREER SUMMARY BUCKETS ---
+                        const rankNum = parseInt(r.rank);
+                        if (isNaN(rankNum)) {
+                            countOutside30++;
+                        } else if (rankNum <= 3) {
+                            countMedals++;
+                        } else if (rankNum <= 10) {
+                            countTop10++;
+                        } else if (rankNum <= 20) {
+                            countTop20++;
+                        } else if (rankNum <= 30) {
+                            countTop30++;
+                        } else {
+                            countOutside30++;
+                        }
+                    });
+                });
+
+                globalStartLines += yearStartLines;
+                
+                processedYears.push({
+                    year: year,
+                    classes: cleanedByClass,
+                    racesCount: yearCompSet.size,
+                    startLinesCount: yearStartLines
+                });
+            });
+
+            globalCompetitions = globalCompSet.size;
+
+            // Update Global Header
+            document.getElementById('athleteGlobalRaces').textContent = `${globalCompetitions} Races`;
+            document.getElementById('athleteGlobalStartLines').textContent = `${globalStartLines} Start Lines`;
+
+            // Update Tiles
+            document.getElementById('statMedals').textContent = countMedals;
+            document.getElementById('statTop10').textContent = countTop10;
+            document.getElementById('statTop20').textContent = countTop20;
+            document.getElementById('statTop30').textContent = countTop30;
+            document.getElementById('statOutside30').textContent = countOutside30;
+
+
+            // --- Render Logic ---
+            container.innerHTML = '';
+
+            processedYears.forEach((pYear, index) => {
+                const yearId = `content-${pYear.year.replace(/\s/g,'')}-${index}`;
+                const btnId = `btn-${pYear.year.replace(/\s/g,'')}-${index}`;
+                
+                // Year Section
+                const yearSection = document.createElement('div');
+                yearSection.className = 'bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden';
+                
+                // Header (Mobile Optimized Flex)
+                yearSection.innerHTML = `
+                    <div onclick="toggleYear('${yearId}', '${btnId}')" class="bg-slate-50 px-4 sm:px-6 py-4 border-b border-slate-200 flex justify-between items-center cursor-pointer hover:bg-slate-100 transition-colors select-none">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800">${pYear.year} Season</h3>
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider bg-white border border-slate-200 px-2 py-0.5 rounded-full w-fit">
+                                ${pYear.racesCount} Races • ${pYear.startLinesCount} Start Lines
+                            </span>
+                        </div>
+                        <svg id="${btnId}" class="w-5 h-5 text-slate-400 transition-transform duration-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                `;
+
+                // Content
+                const contentDiv = document.createElement('div');
+                contentDiv.id = yearId;
+                contentDiv.className = 'hidden p-4 sm:p-6 grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 bg-white'; 
+
+                Object.keys(pYear.classes).sort().forEach(cls => {
+                    const races = pYear.classes[cls];
+                    
+                    const classCard = document.createElement('div');
+                    classCard.className = 'border border-slate-100 rounded-lg shadow-sm bg-white flex flex-col h-full';
+                    
+                    let html = `
+                        <div class="px-4 py-3 bg-slate-800 text-white rounded-t-lg flex justify-between items-center">
+                            <span class="font-bold">${cls}</span>
+                            <span class="text-xs text-slate-300">Class</span>
+                        </div>
+                        <div class="divide-y divide-slate-100 text-sm flex-grow">
+                    `;
+
+                    races.forEach(race => {
+                        const rank = race.rank;
+                        let rankStyle = "bg-slate-50 text-slate-400"; 
+                        let rankText = "-";
+
+                        if (rank && rank !== "") {
+                            rankText = rank;
+                            const rankNum = parseInt(rank);
+                            rankStyle = "bg-slate-100 text-slate-600";
+
+                            if (!isNaN(rankNum)) {
+                                if (rankNum === 1) rankStyle = "bg-yellow-100 text-yellow-800 border border-yellow-200 font-bold";
+                                else if (rankNum === 2) rankStyle = "bg-slate-200 text-slate-700 border border-slate-300 font-bold";
+                                else if (rankNum === 3) rankStyle = "bg-orange-100 text-orange-800 border border-orange-200 font-bold"; 
+                                else if (rankNum <= 10) rankStyle = "bg-cyan-50 text-cyan-700 border border-cyan-100 font-semibold";
+                            }
+                        }
+
+                        // Mobile check: Flex grow on text container to avoid squish
+                        html += `
+                            <div class="p-3 flex items-center justify-between hover:bg-slate-50 transition-colors gap-3">
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-medium text-slate-700 truncate" title="${race.competition}">${race.competition}</div>
+                                    <div class="text-[10px] text-slate-400 uppercase truncate">${race.source}</div>
+                                </div>
+                                <div class="flex-shrink-0 h-8 w-10 flex items-center justify-center rounded ${rankStyle}">
+                                    ${rankText}
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    html += `</div>`;
+                    classCard.innerHTML = html;
+                    contentDiv.appendChild(classCard);
+                });
+
+                yearSection.appendChild(contentDiv);
+                container.appendChild(yearSection);
+            });
+        }
+
+        function toTitleCase(str) {
+            return str.replace(/\w\S*/g, function(txt){
+                return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+            });
+        }
+
+        // --- Settings Modal Logic ---
+        function openSettings() {
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+        function saveSettings() {
+            const user = document.getElementById('githubUsername').value;
+            if(user) {
+                state.config.user = user;
+                updateUrlInputs(); 
+            }
+            closeSettings();
+            loadData();
+        }
+
+    </script>
+</body>
+</html>
